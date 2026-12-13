@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Puts the motion-studio skill next to the user's other skills, then runs its setup. install.sh and install.ps1 end
 // here, and so does npx:
-//   npx @khangdaoz/motion-studio [--update]
+//   npx @khangda01808/motion-studio [--update]
 //   node installer/install.mjs [--link] [--project] [--update] [--skip-setup] [--force]
 //   --link        link ~/.claude/skills/motion-studio to this copy instead of copying it (a git clone: `git pull` updates it)
 //   --project     install into the current folder's .claude/skills, for this folder only

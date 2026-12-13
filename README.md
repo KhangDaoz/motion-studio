@@ -61,7 +61,7 @@ irm https://raw.githubusercontent.com/KhangDaoz/motion-studio/main/install.ps1 |
 Máy đã có Node.js 22 trở lên thì dùng npx cũng được:
 
 ```bash
-npx @khangdaoz/motion-studio
+npx @khangda01808/motion-studio
 ```
 
 Lệnh cài đặt skill vào `~/.claude/skills/motion-studio` rồi cài luôn mọi thứ cần thiết. Nếu máy chưa có Node.js, lệnh
