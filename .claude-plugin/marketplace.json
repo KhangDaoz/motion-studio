@@ -10,7 +10,7 @@
     {
       "name": "motion-studio",
       "description": "Style-first short motion videos in Claude Code on top of HyperFrames: pick a look, describe the video, confirm a brief, build, review in Studio and export. Talks Vietnamese.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "./",
       "category": "productivity"
     }

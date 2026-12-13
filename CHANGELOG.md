@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12-14
+
+### Thêm
+- File LICENSE (MIT), trường `license` trong package.json và plugin.json.
+
 ## [1.0.0] - 2026-12-14
 
 Bản phát hành đầu tiên dưới dạng plugin. Trước đó (0.x) skill được phát hành bằng file zip.

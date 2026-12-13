@@ -5,7 +5,7 @@
 # and hands over to install.sh, which does the rest (Node.js if missing, the skill, its setup).
 # Messages stay ASCII: Windows PowerShell 5.1 misreads UTF-8 scripts that have no BOM.
 $ErrorActionPreference = 'Stop'
-$version = '1.0.0'
+$version = '1.0.1'
 $repo = if ($env:MOTION_STUDIO_REPO) { $env:MOTION_STUDIO_REPO } else { 'KhangDaoz/motion-studio' }
 $ref = if ($env:MOTION_STUDIO_REF) { $env:MOTION_STUDIO_REF } else { "v$version" }
 

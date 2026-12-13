@@ -1,6 +1,6 @@
 {
   "name": "motion-studio-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "The motion-studio skill's runtime: ESM for its scripts, the HyperFrames release it is pinned to, and what setup.mjs installs into ~/.motion-studio/runtime.",
   "type": "module",

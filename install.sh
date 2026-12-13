@@ -8,7 +8,7 @@
 # where from (owner/repo, and a tag or branch).
 set -euo pipefail
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 REPO="${MOTION_STUDIO_REPO:-KhangDaoz/motion-studio}"
 REF="${MOTION_STUDIO_REF:-v$VERSION}"
 data="${MOTION_STUDIO_HOME:-$HOME/.motion-studio}"

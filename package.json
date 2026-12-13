@@ -1,6 +1,6 @@
 {
   "name": "@khangda01808/motion-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Style-first video making in Claude Code on top of HyperFrames: pick a look, describe it, confirm a brief, build, review and export.",
   "license": "MIT",
   "type": "module",
