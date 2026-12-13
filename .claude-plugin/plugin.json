@@ -1,0 +1,30 @@
+{
+  "name": "motion-studio",
+  "version": "1.0.0",
+  "description": "Style-first short motion videos in Claude Code on top of HyperFrames: pick a look, describe the video, confirm a brief, build, review in Studio and export. Talks Vietnamese.",
+  "author": {
+    "name": "KhangDaoz",
+    "url": "https://github.com/KhangDaoz"
+  },
+  "homepage": "https://github.com/KhangDaoz/motion-studio",
+  "repository": "https://github.com/KhangDaoz/motion-studio",
+  "keywords": [
+    "video",
+    "motion-graphics",
+    "hyperframes",
+    "vietnamese"
+  ],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/motion-studio/scripts/session-env.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

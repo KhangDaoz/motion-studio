@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# First-time install of Motion Studio, after its zip is unzipped (INSTALL.md). Run from the folder Claude Code is in:
-#   bash ~/.claude/skills/motion-studio/scripts/install.sh [--update]
-# Mac, Linux, and Windows (Claude Code runs its commands in Git Bash there). Uses the computer's Node.js if it is 22
-# or newer; otherwise downloads the official Node.js 22 build from nodejs.org into the skill's .tools/node, checked
-# against nodejs.org's SHA-256 list: no admin password, nothing installed system-wide. Then runs setup.mjs with that
-# Node, which also puts it first on PATH in Claude Code's settings, so from the next session on every command
-# (HyperFrames' npx included) finds it.
+# Finds a Node.js 22 or newer for Motion Studio and prints the command to run it ("node", or the path of a private
+# one). Messages go to stderr, so callers can do: node_cmd="$(bash node.sh)".
+# Uses the computer's Node.js if it is 22 or newer; otherwise downloads the official Node.js 22 build from nodejs.org
+# into Motion Studio's data folder (~/.motion-studio/node, or $MOTION_STUDIO_HOME/node), checked against nodejs.org's
+# SHA-256 list: no admin password, nothing installed system-wide. Mac, Linux, and Windows (Git Bash, which Claude
+# Code runs its commands in there).
 set -euo pipefail
+exec 3>&1 1>&2
 
-skill="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-if [ ! -f "$skill/scripts/setup.mjs" ]; then
-  echo "LỖI  Không thấy setup.mjs trong $skill: hãy giải nén lại file zip của Motion Studio."
-  exit 1
-fi
-local_node="$skill/.tools/node"
+data="${MOTION_STUDIO_HOME:-$HOME/.motion-studio}"
+local_node="$data/node"
 
 case "$(uname -s)" in
   Darwin) os=darwin; ext=tar.gz ;;
@@ -46,7 +42,7 @@ if [ -z "$node_cmd" ]; then
   want_sum="$(printf '%s\n' "$sums" | awk -v f="$file" '$2 == f { print $1; exit }')"
   if [ -z "$file" ] || [ -z "$want_sum" ]; then echo "LỖI  nodejs.org không có bản Node.js 22 cho $os-$arch."; exit 1; fi
 
-  tmp="$skill/.tools/download"
+  tmp="$data/tmp/download"
   rm -rf "$tmp"; mkdir -p "$tmp"
   curl -fL --progress-bar -o "$tmp/$file" "$base/$file" || { echo "LỖI  Tải Node.js không thành công: hãy kiểm tra mạng rồi chạy lại."; rm -rf "$tmp"; exit 1; }
   if command -v sha256sum >/dev/null 2>&1; then got="$(sha256sum "$tmp/$file" | awk '{ print $1 }')"; else got="$(shasum -a 256 "$tmp/$file" | awk '{ print $1 }')"; fi
@@ -59,6 +55,7 @@ if [ -z "$node_cmd" ]; then
     tar -xf "$tmp/$file" -C "$tmp"
   fi
   rm -rf "$local_node"
+  mkdir -p "$data"
   mv "$tmp/${file%."$ext"}" "$local_node"
   rm -rf "$tmp"
   if [ "$(major "$exe")" -lt 22 ]; then echo "LỖI  Đã tải Node.js nhưng không chạy được ($exe)."; exit 1; fi
@@ -66,6 +63,4 @@ if [ -z "$node_cmd" ]; then
   node_cmd="$exe"
 fi
 
-# setup runs npm and npx, which come with that Node: put it first on PATH
-if [ "$node_cmd" != node ]; then export PATH="$bin:$PATH"; fi
-exec "$node_cmd" "$skill/scripts/setup.mjs" "$@"
+echo "$node_cmd" >&3

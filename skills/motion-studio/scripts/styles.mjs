@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Styles: pick a look before anything else.
-// (<skill> is this skill's folder, e.g. ~/.claude/skills/motion-studio; the library is styleLib() in lib.mjs: in the skill
-// for a user install, in the videos folder's styles/ for a project install)
+// (<skill> is this skill's folder, e.g. ~/.claude/skills/motion-studio; the library is styleLib() in lib.mjs: in
+// ~/.motion-studio/styles for a plugin or user install, in the videos folder's styles/ for a project install)
 //   node <skill>/scripts/styles.mjs gallery [--open]     <library>/gallery.html: every built-in preset and your saved looks
 //   node <skill>/scripts/styles.mjs lib                   where the library is
 //   node <skill>/scripts/styles.mjs list                  the same, as text
@@ -68,7 +68,7 @@ function collect() {
 
 function gallery() {
   const { presets, mine, creative } = collect();
-  if (!creative) { console.error('Chưa có skill của HyperFrames: hãy chạy install.sh của Motion Studio trước'); process.exit(1); }
+  if (!creative) { console.error('Chưa có skill của HyperFrames: hãy chạy setup của Motion Studio trước (bash <skill>/scripts/setup.sh)'); process.exit(1); }
   mkdirSync(LIB, { recursive: true });
   const fontsUrl = (fonts) => fonts.length ? `https://fonts.googleapis.com/css2?${fonts.slice(0, 3).map((f) => `family=${encodeURIComponent(f).replace(/%20/g, '+')}`).join('&')}&display=swap` : '';
   const swatches = (colors) => colors.slice(0, 8).map(([k, v]) => `<i title="${esc(k)} ${esc(v)}" style="background:${esc(v)}"></i>`).join('');
@@ -179,7 +179,7 @@ function frames() {
   const src = resolve(rest[0] || '');
   if (!existsSync(src)) { console.error('cách dùng: styles.mjs frames <file video> [--count 12]'); process.exit(1); }
   const { ffmpeg, ffprobe } = mediaTools();
-  if (!ffmpeg || !ffprobe) { console.error('Thiếu FFmpeg: hãy chạy install.sh của Motion Studio'); process.exit(1); }
+  if (!ffmpeg || !ffprobe) { console.error('Thiếu FFmpeg: hãy chạy setup của Motion Studio (bash <skill>/scripts/setup.sh)'); process.exit(1); }
   const count = Math.max(4, Math.min(24, Number(opt('count', 12))));
   const dur = parseFloat(spawnSync(ffprobe, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', src], { encoding: 'utf8' }).stdout) || 0;
   if (!dur) { console.error('không đọc được độ dài của video'); process.exit(1); }

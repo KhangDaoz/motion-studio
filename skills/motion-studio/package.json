@@ -1,0 +1,15 @@
+{
+  "name": "motion-studio-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The motion-studio skill's runtime: ESM for its scripts, the HyperFrames release it is pinned to, and what setup.mjs installs into ~/.motion-studio/runtime.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "hyperframesVersion": "0.8.181",
+  "dependencies": {
+    "@ffprobe-installer/ffprobe": "2.1.2",
+    "ffmpeg-static": "5.3.0"
+  }
+}

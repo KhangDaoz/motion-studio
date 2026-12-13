@@ -1,7 +1,7 @@
 // Shared helpers for the motion-studio scripts: where things are, and how to run npx on Mac, Windows and Linux.
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { spawnSync, spawn } from 'node:child_process';
@@ -22,21 +22,37 @@ export function root() {
   return r && resolve(r) !== resolve(homedir()) ? r : process.cwd();
 }
 
-// Where this skill is installed. A user install (the viewer's zip, unzipped next to their other skills in
-// ~/.claude/skills, or under CLAUDE_CONFIG_DIR) works in every folder: Claude Code's user settings and skills folder
-// are the ones setup writes to, and the style library lives with the skill. Anything else (a project's
-// .claude/skills, or a dev copy such as the brain's, which ~/.claude/skills may only link to) is a project install:
-// the videos folder's own .claude, as before.
+// Where this skill is installed (installMode):
+//   plugin:  Claude Code's plugin system (/plugin install motion-studio), or the repo itself: the skill sits in a
+//            plugin's skills/ folder. The plugin brings its own SessionStart hook, so setup never edits the settings.
+//   user:    next to the user's other skills (~/.claude/skills/motion-studio, or under CLAUDE_CONFIG_DIR), copied by
+//            install.sh / install.ps1 / npx, or linked there from a git clone (install.sh --link). Works in every
+//            folder; setup writes the hook into Claude Code's user settings.
+//   project: in a videos folder's own .claude/skills (install.sh --project). Everything goes into that folder's
+//            .claude, and its styles/ and videos/.
+// Whatever the mode, what Motion Studio downloads (its Node.js, FFmpeg) and the user's saved looks live in its data
+// folder (dataDir), outside the skill, so a plugin update or a reinstall never wipes them. A project install keeps
+// its looks in the project's styles/.
 export const userClaudeDir = () => resolve(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'));
-export function userInstall() {
-  const skills = dirname(SKILL);
-  return basename(skills) === 'skills' && resolve(dirname(skills)) === userClaudeDir();
+const real = (p) => { try { return realpathSync(p); } catch { return null; } };
+export function installMode() {
+  const skill = real(SKILL) || SKILL;
+  if (real(join(userClaudeDir(), 'skills', 'motion-studio')) === skill) return 'user';
+  if (existsSync(join(SKILL, '..', '..', '.claude-plugin', 'plugin.json'))) return 'plugin';
+  return 'project';
 }
+export const userInstall = () => installMode() !== 'project';
 export const claudeDir = () => (userInstall() ? userClaudeDir() : join(root(), '.claude'));
-// the style library: with the skill in a user install (so it follows the user to every folder), else in the videos folder
-export const styleLib = () => (userInstall() ? join(SKILL, 'styles') : join(root(), 'styles'));
-// a private Node.js that install.sh put in the skill (when the computer had no Node.js 22 or newer)
-export const privateNode = () => resolve(process.execPath).startsWith(join(SKILL, '.tools') + sep);
+// Motion Studio's own data folder: ~/.motion-studio, or MOTION_STUDIO_HOME
+export const dataDir = () => resolve(process.env.MOTION_STUDIO_HOME || join(homedir(), '.motion-studio'));
+export const nodeDir = () => join(dataDir(), 'node');       // a private Node.js, when the computer had none (node.sh)
+export const runtimeDir = () => join(dataDir(), 'runtime'); // FFmpeg and FFprobe from npm
+// the style library: in the data folder (so it follows the user to every folder), else in the videos folder
+export const styleLib = () => (userInstall() ? join(dataDir(), 'styles') : join(root(), 'styles'));
+// a private Node.js that node.sh put in the data folder (when the computer had no Node.js 22 or newer)
+export const privateNode = () => resolve(process.execPath).startsWith(nodeDir() + sep);
+// the version of Motion Studio this skill is
+export const VERSION = JSON.parse(readFileSync(join(SKILL, 'package.json'), 'utf8')).version;
 
 // HyperFrames' skills: where setup puts them first, then a global install.
 export function hfSkill(name) {
@@ -47,9 +63,9 @@ export function hfSkill(name) {
   return null;
 }
 
-// FFmpeg and FFprobe from npm (installed with this skill), so nobody has to install them system-wide.
+// FFmpeg and FFprobe from npm (installed by setup into the data folder), so nobody has to install them system-wide.
 export function mediaTools() {
-  const req = createRequire(join(SKILL, 'package.json'));
+  const req = createRequire(join(runtimeDir(), 'package.json'));
   let ffmpeg = null, ffprobe = null;
   try { ffmpeg = req('ffmpeg-static'); } catch {}
   try { ffprobe = req('@ffprobe-installer/ffprobe').path; } catch {}

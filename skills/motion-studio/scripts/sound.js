@@ -9,8 +9,7 @@
 //     vo:    Float32Array, mono, 48 kHz (already decoded), or null
 //   -> { sfx, music, mix: [left, right] Float32Arrays at 48 kHz, report }
 // Effect kinds: pop, tick, click, swish, rise, fall, sheet, thump, stamp, type, scribble, strike, ding, flip,
-// shimmer, lap, swell, wipe, whoosh. Every kind takes g (dB). The levels and how they were tuned: references/sound.md.
-
+// shimmer, lap, swell, wipe, whoosh. Every kind takes g (dB).
 export const SR = 48000;
 const db = (x) => Math.pow(10, x / 20);
 const TAU = Math.PI * 2;

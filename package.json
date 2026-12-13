@@ -1,13 +1,41 @@
 {
-  "name": "motion-studio",
-  "version": "0.4.1",
-  "private": true,
+  "name": "@khangdaoz/motion-studio",
+  "version": "1.0.0",
   "description": "Style-first video making in Claude Code on top of HyperFrames: pick a look, describe it, confirm a brief, build, review and export.",
   "type": "module",
-  "engines": { "node": ">=22" },
-  "hyperframesVersion": "0.8.181",
-  "dependencies": {
-    "@ffprobe-installer/ffprobe": "2.1.2",
-    "ffmpeg-static": "5.3.0"
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "motion-studio": "installer/install.mjs"
+  },
+  "files": [
+    ".claude-plugin/",
+    "installer/",
+    "skills/",
+    "install.sh",
+    "install.ps1",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check-version.mjs",
+    "check:release": "node tools/check-version.mjs --release"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KhangDaoz/motion-studio.git"
+  },
+  "homepage": "https://github.com/KhangDaoz/motion-studio",
+  "keywords": [
+    "claude-code",
+    "skill",
+    "plugin",
+    "video",
+    "hyperframes"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

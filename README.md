@@ -20,19 +20,80 @@ xã hội, ở khung 16:9, 9:16, 1:1 hoặc 4:5. Skill tạo chuyển động ch
 - Claude Code với một gói trả phí (Pro, Max, Team hoặc Enterprise)
 - Khoảng 700 MB dung lượng trống, phần lớn là bản Chrome chạy ngầm mà HyperFrames tải về ở lần đầu
 
-Node.js và FFmpeg thì bạn không cần tự cài: nếu máy chưa có, Claude sẽ cài giúp bạn.
+Node.js và FFmpeg thì bạn không cần tự cài: nếu máy chưa có, lệnh cài sẽ cài giúp bạn.
 
 ## Cài đặt (chỉ một lần)
 
-1. Tải file `motion-studio-<phiên bản>.zip` về (link ở phần mô tả video).
-2. Mở Claude Code ở thư mục bạn vẫn hay làm việc, kéo file zip vào khung chat, rồi nhắn "cài skill này giúp mình".
-3. Claude sẽ cài skill vào cùng chỗ với các skill khác của bạn (`~/.claude/skills`), rồi tự cài mọi thứ cần thiết,
-   kể cả Node.js nếu máy chưa có (1 bản riêng cho skill, không cần mật khẩu). Nếu Claude Code xin phép chạy lệnh, bạn
-   cứ đồng ý. Lần đầu sẽ mất vài phút.
-4. Cài xong thì bạn mở một phiên Claude Code mới là dùng được, ở bất cứ thư mục nào.
+Chọn 1 trong 3 cách. Cài xong, bạn mở một phiên Claude Code mới là dùng được, ở bất cứ thư mục nào.
 
-Mỗi video là một thư mục riêng trong thư mục `videos` ở chỗ bạn đang làm việc. Phong cách bạn lưu thì nằm cùng skill,
-nên dùng được ở mọi thư mục.
+### Cách 1: Plugin (khuyên dùng)
+
+Trong Claude Code, gõ lần lượt:
+
+```
+/plugin marketplace add KhangDaoz/motion-studio
+/plugin install motion-studio@motion-studio
+```
+
+Hoặc chạy một lệnh trong terminal:
+
+```bash
+claude plugin install motion-studio --marketplace KhangDaoz/motion-studio
+```
+
+Lần đầu bạn nhờ làm video, Claude sẽ tự cài phần còn lại (Node.js nếu máy chưa có, FFmpeg, các skill của
+HyperFrames), mất vài phút. Cập nhật bằng `/plugin update motion-studio`.
+
+### Cách 2: Lệnh cài
+
+Mac và Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/KhangDaoz/motion-studio/main/install.sh | bash
+```
+
+Windows (PowerShell; cần Git for Windows, thứ Claude Code vốn đã cần):
+
+```powershell
+irm https://raw.githubusercontent.com/KhangDaoz/motion-studio/main/install.ps1 | iex
+```
+
+Máy đã có Node.js 22 trở lên thì dùng npx cũng được:
+
+```bash
+npx @khangdaoz/motion-studio
+```
+
+Lệnh cài đặt skill vào `~/.claude/skills/motion-studio` rồi cài luôn mọi thứ cần thiết. Nếu máy chưa có Node.js, lệnh
+cài tải 1 bản Node.js 22 riêng cho Motion Studio (bản chính thức của nodejs.org, không cần mật khẩu). Muốn cập nhật thì
+chạy lại lệnh đó.
+
+### Cách 3: Git clone (cho người muốn sửa skill)
+
+```bash
+git clone https://github.com/KhangDaoz/motion-studio.git
+cd motion-studio
+./install.sh --link
+```
+
+`--link` trỏ `~/.claude/skills/motion-studio` tới bản clone, nên `git pull` là cập nhật xong.
+
+### Tuỳ chọn của lệnh cài
+
+| Tuỳ chọn | Tác dụng |
+|---|---|
+| `--project` | Chỉ cài cho thư mục đang mở (`.claude/skills` của thư mục đó) |
+| `--update` | Tải lại các skill của HyperFrames (vẫn đúng bản 0.8.181) |
+| `--link` | Chỉ dùng với git clone: link thay vì copy |
+| `--skip-setup` | Chỉ đặt skill vào chỗ, chưa cài FFmpeg và HyperFrames |
+
+Chỉ chọn 1 cách. Cài cả plugin lẫn lệnh cài thì Claude Code sẽ thấy 2 skill motion-studio.
+
+### Dữ liệu nằm ở đâu
+
+Mỗi video là một thư mục riêng trong thư mục `videos` ở chỗ bạn đang làm việc. Phong cách bạn lưu, Node.js riêng và
+FFmpeg nằm trong `~/.motion-studio`, tách khỏi skill. Nhờ vậy cập nhật hay cài lại skill không làm mất phong cách của
+bạn. Ai đang dùng bản 0.x (cài bằng file zip) chỉ cần chạy lệnh cài: phong cách cũ được chuyển sang tự động.
 
 ## Làm một video
 
@@ -80,4 +141,26 @@ quán cà phê". Sau đó:
 - HyperFrames gửi dữ liệu sử dụng ẩn danh; muốn tắt thì chạy `npx hyperframes telemetry disable`.
 - Skill dùng cố định HyperFrames bản 0.8.181, đúng bản trong video, vì các bản mới hơn làm việc theo cách khác. Khi
   chuyển sang bản mới, mình sẽ ra 1 bản Motion Studio mới.
-- Muốn gỡ, bạn nhờ Claude gỡ skill Motion Studio cùng các skill của HyperFrames đi kèm.
+- Muốn gỡ: plugin thì gõ `/plugin uninstall motion-studio`; cài bằng lệnh thì xoá `~/.claude/skills/motion-studio` cùng các skill của HyperFrames đi kèm (hoặc nhờ Claude gỡ). Thư mục `~/.motion-studio` chứa phong cách bạn lưu: chỉ xoá khi không cần nữa.
+
+## Cho người phát triển
+
+```
+.claude-plugin/        plugin.json (hook SessionStart) và marketplace.json
+skills/motion-studio/  skill: SKILL.md, references/, scripts/ (đây là thứ được cài)
+installer/install.mjs  đặt skill vào ~/.claude/skills rồi chạy setup (install.sh, install.ps1, npx đều gọi nó)
+install.sh, install.ps1
+tests/                 npm test
+tools/check-version.mjs
+```
+
+```bash
+npm test                 # test, không đụng ~/.claude thật
+npm run check            # mọi chỗ ghi version đều khớp package.json
+npm run check:release    # thêm: không còn placeholder, CHANGELOG có version này
+claude plugin validate .
+```
+
+Ra bản mới: đổi version trong `package.json`, `skills/motion-studio/package.json`, `.claude-plugin/plugin.json`,
+`.claude-plugin/marketplace.json`, `install.sh` và `install.ps1`, ghi CHANGELOG, chạy `npm run check:release`,
+gắn tag `v<version>` (install.sh tải đúng tag đó), rồi `npm publish`.

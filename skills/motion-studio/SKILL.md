@@ -1,6 +1,16 @@
 ---
 name: motion-studio
-description: "Start here when someone wants a new video made in Claude Code (an ad or promo, an animated chart or KPI clip, a product or feature intro, an announcement, an explainer, a social post, in 16:9, 9:16, 1:1 or 4:5): the style comes first, from a gallery of looks or from the user's own reference (screenshots, a website link or a video file), then the user describes the video in plain words, HyperFrames writes a detailed brief the user confirms, builds it, and opens its Studio editor for review, changes and export. Also installs itself from its zip next to the user's other skills (Node.js if missing, FFmpeg, HyperFrames' skills: INSTALL.md), saves looks for reuse, makes a music bed without an account, and makes one video per row of a spreadsheet. Talks to the user in Vietnamese, and fires on Vietnamese requests too ("làm cho mình một video quảng cáo", "video giới thiệu sản phẩm", "biểu đồ động"). Runs before the hyperframes skill and hands over to it; for edits to an existing HyperFrames project, use hyperframes directly. Not for editing filmed footage by hand."
+description: >-
+  Start here when someone wants a new video made in Claude Code (an ad or promo, an animated chart or KPI clip, a
+  product or feature intro, an announcement, an explainer, a social post, in 16:9, 9:16, 1:1 or 4:5): the style
+  comes first, from a gallery of looks or from the user's own reference (screenshots, a website link or a video
+  file), then the user describes the video in plain words, HyperFrames writes a detailed brief the user confirms,
+  builds it, and opens its Studio editor for review, changes and export. Also sets itself up on first use (Node.js
+  if missing, FFmpeg, HyperFrames' skills), saves looks for reuse, makes a music bed without an account, and makes
+  one video per row of a spreadsheet. Talks to the user in Vietnamese, and fires on Vietnamese requests too ("làm
+  cho mình một video quảng cáo", "video giới thiệu sản phẩm", "biểu đồ động"). Runs before the hyperframes skill
+  and hands over to it; for edits to an existing HyperFrames project, use hyperframes directly. Not for editing
+  filmed footage by hand.
 ---
 
 # Make a video, style first
@@ -31,16 +41,16 @@ Don't redo what HyperFrames does: its interview, brief, storyboard, build, check
 skills (`hyperframes` is the entry). This skill adds the setup, the style step and the library, a complete hand-off,
 a music bed with no account, and the batch from a spreadsheet.
 
-Scripts are in this skill's folder (`<skill>` below: `~/.claude/skills/motion-studio` for the usual install, next to
-the user's other skills) and run with Node 22 or newer from the folder Claude Code is open in. Each video is a folder
+Scripts are in this skill's folder (`<skill>` below: the folder this SKILL.md is in; `~/.claude/skills/motion-studio`
+after `install.sh` or `npx`, inside Claude Code's plugin cache for the plugin) and run with Node 22 or newer from the folder Claude Code is open in. Each video is a folder
 in that folder's `videos/`; if it's the home folder, suggest a folder for videos first (for example
 `Documents/Videos`).
 
 | Command | What it does |
 |---|---|
-| `bash <skill>/scripts/install.sh` | One-time install (below): Node.js if missing, then `setup.mjs`. `--update` fetches HyperFrames' pinned skills again |
+| `bash <skill>/scripts/setup.sh` | One-time setup (step 0): Node.js if missing, then `setup.mjs`. `--check` only says whether it's ready; `--update` fetches HyperFrames' pinned skills again |
 | `node <skill>/scripts/styles.mjs gallery --open` | `gallery.html` in the style library: every built-in look and the user's saved ones, opened in the browser |
-| `node <skill>/scripts/styles.mjs lib` | Where the style library is (`<skill>/styles` for the usual install, `styles/` in the videos folder for a project install) |
+| `node <skill>/scripts/styles.mjs lib` | Where the style library is (`~/.motion-studio/styles` for a plugin or user install, `styles/` in the videos folder for a project install) |
 | `node <skill>/scripts/styles.mjs list` / `path <name>` | The looks as text / where a look's `FRAME.md` is |
 | `node <skill>/scripts/styles.mjs frames <video> [--count 12]` | Stills from a reference video and a contact sheet, in the library's `_refs/` |
 | `node <skill>/scripts/styles.mjs save <FRAME.md> --name "<name>" [--refs a.png,b.png]` | Adds a look to the library (`<library>/<name>/`) |
@@ -50,16 +60,29 @@ in that folder's `videos/`; if it's the home folder, suggest a folder for videos
 
 ## 0. Is it installed?
 
-It is when HyperFrames' `hyperframes` skill sits next to this one (in the same `skills` folder, or the project's
-`.claude/skills`) and Claude Code's settings for that place have `HYPERFRAMES_FFPROBE_PATH` and
-`HYPERFRAMES_SKIP_SKILLS` in their `env`. If not (the skill was just unzipped), install it the way `INSTALL.md` says:
-run `bash <skill>/scripts/install.sh`, then tell the user to start a new Claude Code session (new skills and settings
-load at start) and continue there. The install brings a private Node.js 22 into `<skill>/.tools/node` when the
-computer has none, FFmpeg and FFprobe from npm into the skill, HyperFrames' skills next to this one, and
-`HYPERFRAMES_SKIP_SKILLS=1` so HyperFrames never installs skills anywhere else. It writes `env` into the settings and
-a SessionStart hook (`scripts/session-env.sh`) that puts a private Node.js first on PATH for every command (an `env`
-PATH doesn't reach commands: they take PATH from the user's shell) and keeps `npx hyperframes` on the pinned version.
-It keeps a copy of Claude Code's user settings as `settings.json.before-motion-studio` the first time.
+Run `node <skill>/scripts/setup.mjs --check` (no Node.js 22 yet: `bash <skill>/scripts/setup.sh --check`). It changes
+nothing and ends with "sẵn sàng" when everything is in place. If it says "chưa sẵn sàng", run `bash
+<skill>/scripts/setup.sh` (a few minutes the first time; tell the user it's this skill's own setup if Claude Code asks
+for permission), then tell the user to start a new Claude Code session (new skills and the session hook load at
+start) and continue there. Pass on the line about HyperFrames' anonymous usage data that setup prints.
+
+There are three ways in (README.md), and setup knows which one it is (`lib.mjs` `installMode`):
+
+- **plugin** (`/plugin install motion-studio`): the plugin declares the SessionStart hook itself, so setup never edits
+  Claude Code's settings. Setup runs here on first use, through step 0.
+- **user** (`install.sh`, `install.ps1` or `npx`; a git clone linked in with `install.sh --link`): the skill sits in
+  `~/.claude/skills/motion-studio`; the installer has already run setup, which wrote the hook into Claude Code's user
+  settings (keeping a copy as `settings.json.before-motion-studio` the first time).
+- **project** (`install.sh --project`): the skill sits in a videos folder's `.claude/skills`, with that folder's
+  `styles/` and `videos/`.
+
+Setup brings a private Node.js 22 when the computer has none, FFmpeg and FFprobe from npm, HyperFrames' skills next
+to the user's skills, and `HYPERFRAMES_SKIP_SKILLS=1` so HyperFrames never installs skills anywhere else. Everything
+it downloads, and the user's saved looks, live in Motion Studio's data folder `~/.motion-studio` (`MOTION_STUDIO_HOME`),
+never in the skill folder: a plugin update or a reinstall replaces the skill folder. The SessionStart hook
+(`scripts/session-env.sh`) loads `~/.motion-studio/env.sh`, puts the private Node.js first on PATH for every command
+(an `env` PATH doesn't reach commands: they take PATH from the user's shell) and keeps `npx hyperframes` on the
+pinned version.
 
 **HyperFrames is pinned** to the release in `package.json` (`hyperframesVersion`, 0.8.181): its skills come from that
 release's tag, and every `npx hyperframes` in them now names that version. Run the CLI the same way
@@ -167,7 +190,7 @@ starts with `/clear`.
 
 ## Pitfalls
 
-- HyperFrames' skills are fetched again (the same pinned release) only through `install.sh --update`, because HyperFrames' own skill installs are off.
+- HyperFrames' skills are fetched again (the same pinned release) only through `setup.sh --update`, because HyperFrames' own skill installs are off.
 - HyperFrames collects anonymous usage data; `npx hyperframes telemetry disable` turns it off. Setup prints this;
   pass it on once.
 - Studio 0.8.181 marks variables "unused" when the scenes read them in their own files (it only looks in
