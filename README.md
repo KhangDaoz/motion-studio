@@ -164,3 +164,7 @@ claude plugin validate .
 Ra bản mới: đổi version trong `package.json`, `skills/motion-studio/package.json`, `.claude-plugin/plugin.json`,
 `.claude-plugin/marketplace.json`, `install.sh` và `install.ps1`, ghi CHANGELOG, chạy `npm run check:release`,
 gắn tag `v<version>` (install.sh tải đúng tag đó), rồi `npm publish`.
+
+## License
+
+MIT, xem [LICENSE](LICENSE).

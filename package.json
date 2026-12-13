@@ -2,6 +2,7 @@
   "name": "@khangda01808/motion-studio",
   "version": "1.0.0",
   "description": "Style-first video making in Claude Code on top of HyperFrames: pick a look, describe it, confirm a brief, build, review and export.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -16,7 +17,8 @@
     "install.sh",
     "install.ps1",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs",
